@@ -16,6 +16,24 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+# What this machine is called in the report: hc terminals on it have no "machine/" prefix.
+# STATIS_MACHINE, else the first line of ~/.config/statis/machine (e.g. remote-2), else the short host name.
+import socket as _socket
+
+
+def _local_name():
+    name = os.environ.get("STATIS_MACHINE", "").strip()
+    if not name:
+        try:
+            with open(os.path.expanduser("~/.config/statis/machine")) as f:
+                name = f.readline().strip()
+        except OSError:
+            name = ""
+    return name or _socket.gethostname().split(".")[0]
+
+
+LOCAL_NAME = _local_name()
+
 
 
 def repo_root():
@@ -96,7 +114,7 @@ def inspect(t):
                 break
     latest = prose[0] if prose else None
     finished = bool(re.search(r"done: success|· done \d", tail)) or t.get("status") == "idle"
-    machine = addr.split("/")[0] if "/" in addr else "local"
+    machine = addr.split("/")[0] if "/" in addr else LOCAL_NAME
     return {
         "machine": machine,
         "terminal": addr,
