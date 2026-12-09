@@ -84,6 +84,30 @@ def short_age(s):
     return "-"
 
 
+NICE = {"opus": "Opus 5.5", "sonnet": "Sonnet 5.5", "haiku": "Haiku 5.5", "fable": "Fable 5.2",
+        "claude-opus-5-5": "Opus 5.5", "claude-sonnet-5-5": "Sonnet 5.5"}
+
+
+def model_of(t):
+    argv = t.get("argv")
+    if not argv:
+        try:
+            argv = json.loads(sh(["hc", "get", t["address"]])).get("argv")
+        except Exception:
+            argv = None
+    cmd = " ".join(argv or [])
+    m = re.search(r"--model[ =](\S+)", cmd)
+    e = re.search(r"--effort[ =](\S+)", cmd)
+    if not m:
+        return None
+    name = m.group(1).strip("'\"")
+    g = re.match(r"gemini-[\d.]+-(\w+)-(\w+)", name)
+    if g:
+        return f"{g.group(1).capitalize()} {g.group(2)}"
+    label = NICE.get(name, name)
+    return f"{label} {e.group(1).strip(chr(39)+chr(34))}" if e else label
+
+
 def inspect(t):
     addr = t["address"]
     screen = sh(["hc", "read", addr, "--lines", "120"])
@@ -117,6 +141,7 @@ def inspect(t):
     machine = addr.split("/")[0] if "/" in addr else LOCAL_NAME
     return {
         "machine": machine,
+        "model": model_of(t),
         "terminal": addr,
         "name": t.get("name") or t.get("where"),
         "status": t.get("status") or t.get("state"),

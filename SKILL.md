@@ -40,10 +40,11 @@ Plain words, short. The owner wants to know in one glance what each job is doing
 ```
 | Job | Machine | Age | Now | So far |
 |---|---|---|---|---|
-| `render-speed` | laptop | 19m | Cut render time; tracing the slow full-size path | 2 commits, last 5m ago: move resize to the GPU |
-| `model-tune` | build-box | 1h21 | Third training run; val score 0.72 (old 0.46) | 1 commit: scripts |
+| `render-speed` | laptop<br>Opus 5.5 medium | 19m | Cut render time; tracing the slow full-size path | 2 commits, last 5m ago: move resize to the GPU |
+| `model-tune` | build-box<br>Neon medium | 1h21 | Third training run; val score 0.72 (old 0.46) | 1 commit: scripts |
 ```
 
+- **Machine**: the machine, then `<br>` and the job's `model` field (model and effort, e.g. Opus 5.5 medium); machine alone when `model` is null.
 - **Now**: one plain sentence from `latest` (use `previous` when `latest` is a tool step), with real numbers where the job gave them. Rewrite jargon into plain words; no tool names, no paths unless needed.
 - **So far**: from `git`: commits ahead of main, age and gist of the last commit; "nothing pushed" when there is no branch.
 - Job names, commit ids and errors in backticks. Age `XhYY` or `Ym`, `-` when unknown.
